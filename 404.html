@@ -756,18 +756,10 @@ setTimeout(loadServerState, 300);
   function refresh() {
     setStat('帧 ' + stat.frames + ' · 识别 ' + stat.ocr + ' 次 · 行 ' + stat.rows + ' · 新增 ' + stat.added +
       (stat.skipped ? ' · 跳重 ' + stat.skipped : '') + (stat.ms ? ' · ' + stat.ms + 'ms' : '') + (queue.length ? ' · 待识别 ' + queue.length : ''));
-    var cats = Object.keys(seenCats);
-    if (cats.length === 1) {
-      var cid = cats[0];
-      var total = 0;
-      for (var id in ACH) if (String(ACH[id].SecondClassId) === String(cid) || true) {}
-      var all = 0, mine = 0;
-      for (var id2 in ACH) {
-        var sec = SECOND[ACH[id2].SecondClassId];
-        if (sec && String(sec.FirstClassId) === String(cid)) { all++; if (seenCats[cid + ':' + id2]) mine++; }
-      }
-      var el = document.getElementById('pcov');
-      if (el) el.textContent = '本分类已识别 ' + seenCats[cid + ':__n'] + ' / ' + all;
+    var el = document.getElementById('pcov');
+    if (el) {
+      var doneN = Object.keys(state.status).filter(function (k) { return Number(state.status[k]) === 3; }).length;
+      el.textContent = '已识别行 ' + stat.rows + ' · 已完成 ' + doneN + ' 条' + (queue.length ? ' · 队列 ' + queue.length : '');
     }
   }
 
@@ -834,7 +826,7 @@ setTimeout(loadServerState, 300);
   /* ---------- 连拍队列：捕获与识别解耦 ---------- */
   var queue = [];            // {blob, w, h, scale}
   var MAX_QUEUE = 300;
-  var capturing = false, processing = false;
+  var capturing = false, processing = false, draining = false;
 
   async function captureTick() {
     if (!running) return;
@@ -865,7 +857,7 @@ setTimeout(loadServerState, 300);
 
   /* ---------- 识别队列（单线程，边拍边识别） ---------- */
   async function processLoop() {
-    if (!running) return;
+    if (!running && !draining) return;
     if (queue.length) {
       var item = queue.shift();
       var t0 = Date.now();
@@ -873,6 +865,7 @@ setTimeout(loadServerState, 300);
       stat.ms = Date.now() - t0;
       refresh();
     }
+    if (draining && queue.length === 0) { finishCapture(); return; }
     setTimeout(processLoop, 10);
   }
 
@@ -1035,8 +1028,20 @@ setTimeout(loadServerState, 300);
   }
 
   function stop() {
-    running = false;
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    if (running && queue.length) {
+      // 停止采集，但把已拍的帧处理完
+      running = false;
+      draining = true;
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      setStat('正在处理剩余 ' + queue.length + ' 帧…');
+      return;
+    }
+    finishCapture();
+  }
+
+  function finishCapture() {
+    running = false; draining = false;
+    if (stream) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
     if (panel) panel.remove();
     render();
     var avg = frameRows.length ? (frameRows.reduce(function (a, b) { return a + b; }, 0) / frameRows.length).toFixed(1) : 0;
