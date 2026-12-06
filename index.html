@@ -965,6 +965,47 @@ setTimeout(loadServerState, 300);
     if (add) { stat.added += add; save(); render(); }
   }
 
+  /* ---------- 调用本地引擎（抓取流程.ps1，最准） ---------- */
+  async function localCapture(seconds) {
+    var panel = document.createElement('div');
+    panel.id = 'zzzLocalPanel';
+    panel.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9998;background:#121820;border:1px solid #2f7d5f;border-radius:10px;padding:12px 14px;color:#e6e9ef;font:13px/1.6 "Microsoft YaHei";box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:240px';
+    panel.innerHTML = '<b style="color:#48d69e">本地引擎抓取中</b><div id="lpStat" style="color:#9fb3c8;font-size:12px;margin-top:4px">准备…</div>';
+    document.body.appendChild(panel);
+    var stat = document.getElementById('lpStat');
+    try {
+      var r = await fetch(OCR + '/run-capture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seconds: seconds }) });
+      var j = await r.json();
+      if (!j.ok) { stat.textContent = '已有抓取在进行中'; return; }
+    } catch (e) {
+      stat.textContent = '无法调用本地引擎';
+      return;
+    }
+    var t0 = Date.now();
+    var timer = setInterval(async function () {
+      try {
+        var s = await fetch(OCR + '/capture-status', { cache: 'no-store' }).then(function (x) { return x.json(); });
+        var el = Math.round((Date.now() - t0) / 1000);
+        stat.textContent = (s.running ? '抓取中… ' : '处理中… ') + el + ' 秒';
+        if (!s.running && s.done) {
+          clearInterval(timer);
+          var res = s.result || {};
+          var n = 0;
+          for (var k in res) {
+            var v = Number(res[k]);
+            if (v === 1 || v === 2 || v === 3) { state.status[k] = v; n++; }
+          }
+          save(); render();
+          panel.remove();
+          toast('本地抓取完成：写入 ' + n + ' 条（已完成 ' + Object.keys(state.status).filter(function (x) { return Number(state.status[x]) === 3; }).length + ' 条）');
+        }
+      } catch (e) {
+        clearInterval(timer);
+        stat.textContent = '查询状态失败';
+      }
+    }, 2000);
+  }
+
   async function start() {
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({ video: { width: 2560, height: 1440, frameRate: 30 }, audio: false });
@@ -1018,7 +1059,12 @@ setTimeout(loadServerState, 300);
           return;
         }
         openDialog('开始抓取成就', [
-          '<b>推荐：下载抓取工具（最准）</b><br>',
+          '<b>本地引擎抓取（最准，需要本机工具）</b><br>',
+          '自动识别游戏窗口、按屏幕大小裁切、RapidOCR 识别，和本地脚本一致。<br><br>',
+          '<button id="localCap" style="background:#1b4a33;color:#dcffe9;border:1px solid #2f7d5f;border-radius:6px;padding:8px 16px;cursor:pointer;font:14px Microsoft YaHei">用本地引擎抓取（90 秒）</button>',
+          '<div id="localNote" style="color:#8a9bb0;font-size:12px;margin-top:8px"></div>',
+          '<hr style="border-color:#263241;margin:16px 0">',
+          '<b>或者：下载便携抓取工具（最准）</b><br>',
           '和本地脚本完全一样的识别引擎，不会漏。<br>',
           '约 150 MB，解压后双击「开始抓取.bat」即可，不用装任何东西。<br><br>',
           '<button id="dlTool" style="background:#1b4a33;color:#dcffe9;border:1px solid #2f7d5f;border-radius:6px;padding:8px 16px;cursor:pointer;font:14px Microsoft YaHei">下载抓取工具</button>',
@@ -1037,6 +1083,13 @@ setTimeout(loadServerState, 300);
             if (!url) { note.textContent = '下载地址待配置（请联系作者获取抓取工具）'; return; }
             note.textContent = '正在打开下载页…';
             window.open(url, '_blank');
+          };
+          var lc = document.getElementById('localCap');
+          if (lc) lc.onclick = function () {
+            var note = document.getElementById('localNote');
+            if (note) note.textContent = '已启动，请切到游戏窗口并滚动成就列表';
+            document.getElementById('dlg').close();
+            localCapture(90);
           };
           var wo = document.getElementById('webOcr');
           if (wo) wo.onclick = function () {
