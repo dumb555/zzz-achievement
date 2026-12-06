@@ -986,7 +986,7 @@ setTimeout(loadServerState, 300);
       try {
         var s = await fetch(OCR + '/capture-status', { cache: 'no-store' }).then(function (x) { return x.json(); });
         var el = Math.round((Date.now() - t0) / 1000);
-        stat.textContent = (s.running ? '抓取中… ' : '处理中… ') + el + ' 秒';
+        stat.textContent = (s.running ? '抓取中（请切到游戏窗口滚动）… ' : '处理中… ') + el + ' 秒';
         if (!s.running && s.done) {
           clearInterval(timer);
           var res = s.result || {};
@@ -1089,7 +1089,7 @@ setTimeout(loadServerState, 300);
             var note = document.getElementById('localNote');
             if (note) note.textContent = '已启动，请切到游戏窗口并滚动成就列表';
             document.getElementById('dlg').close();
-            localCapture(90);
+            localCapture(120);
           };
           var wo = document.getElementById('webOcr');
           if (wo) wo.onclick = function () {
