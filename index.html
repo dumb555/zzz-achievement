@@ -990,11 +990,14 @@ setTimeout(loadServerState, 300);
         if (!s.running && s.done) {
           clearInterval(timer);
           var res = s.result || {};
+          var stMap = res.status || res;
+          var dtMap = res.dates || {};
           var n = 0;
-          for (var k in res) {
-            var v = Number(res[k]);
+          for (var k in stMap) {
+            var v = Number(stMap[k]);
             if (v === 1 || v === 2 || v === 3) { state.status[k] = v; n++; }
           }
+          for (var d in dtMap) { if (!state.dates[d]) state.dates[d] = dtMap[d]; }
           save(); render();
           panel.remove();
           toast('本地抓取完成：写入 ' + n + ' 条（已完成 ' + Object.keys(state.status).filter(function (x) { return Number(state.status[x]) === 3; }).length + ' 条）');
