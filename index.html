@@ -636,7 +636,7 @@ setTimeout(loadServerState, 300);
 /* ==================== 成就抓取（对齐本地脚本逻辑，纯内存不落盘） ==================== */
 (function () {
   var OCR = 'http://127.0.0.1:8301';
-  var MAXW = 1500;
+  var MAXW = 1300;
   var MIN_GAP = 120;
   var DUP_DIFF = 1.2;
   var TOP_CUT = 0.10;     // 切掉顶部标签栏
@@ -824,7 +824,7 @@ setTimeout(loadServerState, 300);
 
   /* ---------- 连拍队列：捕获与识别解耦 ---------- */
   var queue = [];            // {blob, w, h, scale}
-  var MAX_QUEUE = 200;
+  var MAX_QUEUE = 300;
   var capturing = false, processing = false;
 
   async function captureTick() {
@@ -849,9 +849,9 @@ setTimeout(loadServerState, 300);
         if (queue.length > MAX_QUEUE) queue.shift();
       }
       refresh();
-    }, 'image/jpeg', 0.86);
+    }, 'image/jpeg', 0.80);
 
-    setTimeout(captureTick, 110);   // 约 9 帧/秒
+    setTimeout(captureTick, 90);    // 约 11 帧/秒
   }
 
   /* ---------- 识别队列（单线程，边拍边识别） ---------- */
