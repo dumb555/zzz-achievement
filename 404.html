@@ -639,7 +639,7 @@ setTimeout(loadServerState, 300);
   var MAXW = 1300;
   var MIN_GAP = 120;
   var DUP_DIFF = 1.2;
-  var TOP_CUT = 0.10;     // 切掉顶部标签栏
+  var TOP_CUT = 0.16;     // 切掉顶部标签栏
   var LEFT_CUT = 0.20;    // 切掉左侧分类栏
 
   /* ---------- 归一化（对齐 analyze.py） ---------- */
@@ -913,12 +913,23 @@ setTimeout(loadServerState, 300);
       pool.sort(function (a, b) { return a.text.length - b.text.length; });
       var nameItem = pool[0];
 
+      // ---- 过滤界面元素 ----
+      var nm = nameItem.text.replace(/\s+/g, '');
+      if (!nm || nm.length < 2 || nm.length > 26) continue;
+      if (/^UID[:：]?\d*$/i.test(nm)) continue;
+      if (/^\d+$/.test(nm)) continue;
+      if (/^(城市|故事|战术|探索|全部|已完成|未完成|隐藏|显示|筛选|成就|返回|关闭|确定|取消)$/.test(nm)) continue;
+      if (nm.indexOf('UID') >= 0) continue;
+      if (nm.indexOf('完成数') >= 0) continue;
+
       var descItem = null;
       for (var k = 0; k < row.items.length; k++) {
         var it = row.items[k];
         if (it !== nameItem && it.y >= nameItem.y && (!descItem || it.y < descItem.y)) descItem = it;
       }
-      var descText = descItem ? descItem.text : '';
+      var descText = descItem ? descItem.text.replace(/\s+/g, '') : '';
+      // 成就行必然有描述；没有描述的多半是界面元素
+      if (!descText || descText.length < 6) continue;
       var gap = descItem ? Math.max(18, descItem.y - nameItem.y) : Math.max(18, nameItem.h || 30);
       var isGreen = greenAt(cw, ch, nameItem.y + gap * 0.15, gap) > 25;
 
