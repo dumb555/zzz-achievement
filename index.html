@@ -196,7 +196,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-07-2320';
+window.ZZZ_VER = '2026-12-07-2345';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -876,6 +876,16 @@ setTimeout(loadServerState, 300);
     }
     return out;
   }
+  function toolLinkHtml() {
+    var url = window.ZZZ_TOOL_URL || '';
+    var pwd = window.ZZZ_TOOL_PWD || '';
+    if (!url) return '';
+    return '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #2a3444">' +
+           '<a href="' + url + '" target="_blank" rel="noopener" ' +
+           'style="color:#7fd1ff;text-decoration:underline;font-size:13px">下载抓取工具（蓝奏云，密码 ' + pwd + '）</a>' +
+           '<span style="color:#6b7a8c;font-size:12px">　解压后双击一次 注册关联.bat，之后网页可直接唤起</span></div>';
+  }
+
   async function checkLocal() {
     if (localOk !== null) return localOk;
     try { var r = await fetch(OCR + '/health', { cache: 'no-store' }); var j = await r.json(); localOk = !!(j && j.ok); }
@@ -1256,6 +1266,7 @@ setTimeout(loadServerState, 300);
             '<span style="color:#8fd6b0">优点：</span>不用起本地服务、装好东西就能用<br>',
             '<span style="color:#e8a0a0">缺点：</span>中文小字识别率低（会漏）、约 1.5~3 秒/帧、需要等队列识别完<br><br>',
             '<button id="pickWeb" style="background:#2a2438;color:#d9d0ff;border:1px solid #4a3f6b;border-radius:6px;padding:8px 16px;cursor:pointer;font:14px Microsoft YaHei">用网页识别（会漏）</button>',
+            toolLinkHtml(),
             '</div>'
           ].join(''), '关闭', null);
 
@@ -1288,7 +1299,8 @@ setTimeout(loadServerState, 300);
           '<hr style="border-color:#263241;margin:16px 0">',
           '<b>或者：直接用网页识别（会漏几条）</b><br>',
           '不用下载，基于浏览器内置引擎，准确率较低。<br><br>',
-          '<button id="webOcr" style="background:#2a2438;color:#d9d0ff;border:1px solid #4a3f6b;border-radius:6px;padding:8px 16px;cursor:pointer;font:14px Microsoft YaHei">用网页识别（不推荐）</button>'
+          '<button id="webOcr" style="background:#2a2438;color:#d9d0ff;border:1px solid #4a3f6b;border-radius:6px;padding:8px 16px;cursor:pointer;font:14px Microsoft YaHei">用网页识别（不推荐）</button>',
+          toolLinkHtml()
         ].join(''), '关闭', null);
 
         setTimeout(function () {
