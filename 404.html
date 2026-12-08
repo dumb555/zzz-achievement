@@ -196,7 +196,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-07-2345';
+window.ZZZ_VER = '2026-12-08-2000';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -222,6 +222,22 @@ const GROUP_OF = {};
 for (const gid in GROUPS) for (const id of GROUPS[gid]) GROUP_OF[id] = gid;
 
 const STORE_KEY = 'zzz-ach-state-v1';
+// ===== 攻略视频配置 =====
+// 想给某个成就指定视频：在下面填「成就ID: '链接'」，双击卡片就直接跳这个视频
+// 没填的，双击会打开 B 站搜索「成就名 + 攻略 绝区零」
+var GUIDE_LINKS = {
+  // 1005001: 'https://www.bilibili.com/video/BV1xx411c7mD',
+};
+
+function openGuide(id) {
+  const a = ACH[id];
+  if (!a) return;
+  const fixed = GUIDE_LINKS[id] || GUIDE_LINKS[String(id)];
+  if (fixed) { window.open(fixed, '_blank', 'noopener'); return; }
+  const kw = encodeURIComponent(a.Name + ' 攻略 绝区零');
+  window.open('https://search.bilibili.com/all?keyword=' + kw, '_blank', 'noopener');
+}
+
 const state = { status: {}, dates: {}, onlyTodo: false, hideHidden: false, cat: 'all', sec: 'all', ver: 'all', statusFilter: 'all', q: '', sort: 'id' };
 
 /* 一级分类的展开状态（默认收起，选中项自动展开），存在 localStorage */
@@ -368,7 +384,7 @@ function render() {
     const hidden = a.Hidden ? ' hidden' : '';
     const dtxt = fmtDate(state.dates && state.dates[id]);
     const badge = cur === 3 ? ('<span class="st done">已完成' + (dtxt ? ' · ' + dtxt : '') + '</span>') : (cur === 2 ? '<span class="st alt">多选未选</span>' : '<span class="st no"></span>');
-    return '<div class="' + cls + ' tier-' + tier + hidden + '" data-id="' + id + '">' + badge +
+    return '<div class="' + cls + ' tier-' + tier + hidden + '" data-id="' + id + '" title="双击查看这个成就的攻略视频">' + badge +
       '<div class="t"><div class="n">' + esc(a.Name) + '</div><div class="v">v' + esc(a.Version || '?') + '</div></div>' +
       '<div class="d">' + esc(a.Desc) + '</div>' +
       '<div class="tags">' +
@@ -452,6 +468,13 @@ function renderFoot() {
 }
 
 /* ==================== 交互 ==================== */
+$('#list').addEventListener('dblclick', (e) => {
+  const el = e.target.closest('.item');
+  if (!el) return;
+  e.preventDefault();
+  openGuide(Number(el.dataset.id));
+});
+
 $('#list').addEventListener('click', (e) => {
   const el = e.target.closest('.item');
   if (!el) return;
