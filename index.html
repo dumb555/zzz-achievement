@@ -172,7 +172,7 @@
 
   <section>
     <div class="toolbar">
-      <input type="search" id="q" placeholder="搜索成就名称或描述…（按 / 聚焦）">
+      <input type="search" id="q" placeholder="搜索成就名称 / 描述 / ID…（按 / 聚焦）">
       <select id="sort">
         <option value="id">按 ID</option>
         <option value="ver">按版本</option>
@@ -205,7 +205,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-08-2100';
+window.ZZZ_VER = '2026-12-08-2110';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -350,8 +350,9 @@ function filtered() {
     if (state.statusFilter === 'done' && st(id) !== 3) return false;
     if (state.statusFilter === 'todo' && st(id) === 3) return false;
     if (q) {
+      // 支持：名称 / 描述 / 成就 ID（完整或开头匹配）
       const s = (a.Name + ' ' + a.Desc).toLowerCase();
-      if (!s.includes(q)) return false;
+      if (!s.includes(q) && !String(id).includes(q)) return false;
     }
     return true;
   });
