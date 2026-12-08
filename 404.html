@@ -205,7 +205,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-08-2045';
+window.ZZZ_VER = '2026-12-08-2050';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -496,9 +496,7 @@ $('#list').addEventListener('click', (e) => {
     save(); render();
     return;
   }
-  const el = e.target.closest('.item');
-  if (!el) return;
-  toggle(Number(el.dataset.id));
+  // 点卡片其他区域不改状态：只能点右下角 ✓ / 左下角 ✕ 来标记
 });
 
 document.querySelector('aside').addEventListener('click', (e) => {
