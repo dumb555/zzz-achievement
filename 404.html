@@ -205,7 +205,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-08-2050';
+window.ZZZ_VER = '2026-12-08-2040b';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -235,7 +235,7 @@ const STORE_KEY = 'zzz-ach-state-v1';
 // 想给某个成就指定视频：在下面填「成就ID: '链接'」，双击卡片就直接跳这个视频
 // 没填的，双击会打开 B 站搜索「成就名 + 攻略 绝区零」
 var GUIDE_LINKS = {
-  // 1005001: 'https://www.bilibili.com/video/BV1xx411c7mD',
+  1005001: 'https://www.bilibili.com/video/BV1gbvoBYEWo/?spm_id_from=333.337.search-card.all.click&vd_source=152c86225c68959d6acf4782d3594ee8',
 };
 
 function openGuide(id) {
@@ -478,13 +478,7 @@ function renderFoot() {
 }
 
 /* ==================== 交互 ==================== */
-$('#list').addEventListener('dblclick', (e) => {
-  const el = e.target.closest('.item');
-  if (!el) return;
-  e.preventDefault();
-  openGuide(Number(el.dataset.id));
-});
-
+let _lastClickId = 0, _lastClickTs = 0;
 $('#list').addEventListener('click', (e) => {
   const btn = e.target.closest('.qbtn');
   if (btn) {
@@ -496,7 +490,17 @@ $('#list').addEventListener('click', (e) => {
     save(); render();
     return;
   }
-  // 点卡片其他区域不改状态：只能点右下角 ✓ / 左下角 ✕ 来标记
+  // 点卡片其他区域不改状态；450ms 内点同一张两次 = 双击 → 打开攻略
+  const card = e.target.closest('.item');
+  if (!card) return;
+  const cid = Number(card.dataset.id);
+  const now = Date.now();
+  if (_lastClickId === cid && (now - _lastClickTs) < 450) {
+    _lastClickId = 0; _lastClickTs = 0;
+    openGuide(cid);
+    return;
+  }
+  _lastClickId = cid; _lastClickTs = now;
 });
 
 document.querySelector('aside').addEventListener('click', (e) => {
