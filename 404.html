@@ -205,7 +205,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-08-2030';
+window.ZZZ_VER = '2026-12-08-2045';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -241,10 +241,10 @@ var GUIDE_LINKS = {
 function openGuide(id) {
   const a = ACH[id];
   if (!a) return;
-  const fixed = GUIDE_LINKS[id] || GUIDE_LINKS[String(id)];
-  if (fixed) { window.open(fixed, '_blank', 'noopener'); return; }
-  const kw = encodeURIComponent(a.Name + ' 攻略 绝区零');
-  window.open('https://search.bilibili.com/all?keyword=' + kw, '_blank', 'noopener');
+  // 你只需要在这里维护 GUIDE_LINKS：{ 成就ID: '视频链接' }
+  const url = GUIDE_LINKS[id] || GUIDE_LINKS[String(id)];
+  if (!url) { toast('「' + a.Name + '」还没配置攻略视频'); return; }
+  window.open(url, '_blank', 'noopener');
 }
 
 const state = { status: {}, dates: {}, onlyTodo: false, hideHidden: false, cat: 'all', sec: 'all', ver: 'all', statusFilter: 'all', q: '', sort: 'id' };
