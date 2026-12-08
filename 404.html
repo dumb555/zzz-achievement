@@ -205,7 +205,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.ZZZ_VER = '2026-12-08-2040b';
+window.ZZZ_VER = '2026-12-08-2100';
 window.ZZZ_TOOL_PWD = 'aenj';
 window.ZZZ_TOOL_URL = 'https://wwbtd.lanzoul.com/iqcj04iwlnva';
 /* ==================== 数据（构建时注入） ==================== */
@@ -243,7 +243,7 @@ function openGuide(id) {
   if (!a) return;
   // 你只需要在这里维护 GUIDE_LINKS：{ 成就ID: '视频链接' }
   const url = GUIDE_LINKS[id] || GUIDE_LINKS[String(id)];
-  if (!url) { toast('「' + a.Name + '」还没配置攻略视频'); return; }
+  if (!url) { toast('「' + a.Name + '」（ID ' + id + '）还没配置攻略视频'); return; }
   window.open(url, '_blank', 'noopener');
 }
 
